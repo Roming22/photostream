@@ -5,10 +5,7 @@ from pathlib import Path
 from random import shuffle
 from typing import Mapping, MutableMapping, Sequence
 
-from website.pages._page import Page
-
-SERVER_DIR = Path(__file__).parent.parent
-IMAGE_DIR = "static/img/topic"
+from website.pages._page import SERVER_DIR, Page, topic_directory
 
 
 class Images(Page, url="images.json"):
@@ -64,7 +61,7 @@ class Image:
         """Retrieve the list of images for a directory"""
         images = [
             f.absolute()
-            for f in (SERVER_DIR / IMAGE_DIR / topic).iterdir()
+            for f in topic_directory(topic).iterdir()
             if not f.name.startswith(".")
         ]
         images.sort()

@@ -3,7 +3,7 @@
 from json import dumps
 from typing import Mapping
 
-from website.pages._page import IMAGE_DIR, SERVER_DIR, Page
+from website.pages._page import Page, topic_directory
 
 
 class File(Page, url="file.json"):
@@ -28,7 +28,7 @@ class File(Page, url="file.json"):
 
         :return: A map with the file attributes.
         """
-        filepath = SERVER_DIR / IMAGE_DIR / topic / filename
+        filepath = topic_directory(topic) / filename
         filepath.unlink()
         data = {
             "filepath": f"{filepath}",

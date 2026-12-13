@@ -10,6 +10,20 @@ SERVER_DIR = Path(__file__).parent.parent
 IMAGE_DIR = "static/img/topic"
 
 
+def topic_directory(topic: str) -> Path:
+    """Map a URL topic to its directory, falling back to a leading dot.
+
+    A directory named .topic stays off the home page and is opened at /topic.
+    """
+    directory = SERVER_DIR / IMAGE_DIR / topic
+    if directory.is_dir() or topic.startswith("."):
+        return directory
+    hidden = SERVER_DIR / IMAGE_DIR / f".{topic}"
+    if hidden.is_dir():
+        return hidden
+    return directory
+
+
 class Page(ABC):
     """Abstract page"""
 
