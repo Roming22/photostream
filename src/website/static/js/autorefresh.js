@@ -31,6 +31,7 @@ function adjustableTimer(action, initialMs) {
     // source: https://stackoverflow.com/a/11433429
     return {
         timerId: null,
+        paused: false,
         startTime: new Date(),
         initialMs: initialMs,
         action: action,
@@ -39,6 +40,7 @@ function adjustableTimer(action, initialMs) {
             var remainingTime = this.initialMs - elapsedTime;
             var newTime = Math.min(Math.max(remainingTime + howMuch, TIMER_MIN_MS), TIMER_MAX_MS);
             this.stop()
+            this.paused = false
             this.timerId = setTimeout(this.action, newTime);
             this.initialMs = Math.min(Math.max(this.initialMs + howMuch, TIMER_MIN_MS), TIMER_MAX_MS);
             console.log(`Timer: ${this.initialMs}ms`)
@@ -46,6 +48,7 @@ function adjustableTimer(action, initialMs) {
         },
         start: function () {
             this.stop()
+            this.paused = false
             this.startTime = new Date()
             this.timerId = setTimeout(this.action, this.initialMs)
             if (typeof syncControlsHud === "function") {
@@ -59,19 +62,21 @@ function adjustableTimer(action, initialMs) {
             }
         },
         pause_play: function () {
-            if (this.timerId) {
-                console.log("Pause the slideshow")
-                this.stop()
-            } else {
+            if (this.paused) {
                 console.log("Resume the slideshow")
+                this.paused = false
                 this.timerId = setTimeout(this.action, 150)
+            } else {
+                console.log("Pause the slideshow")
+                this.paused = true
+                this.stop()
             }
             if (typeof syncControlsHud === "function") {
                 syncControlsHud()
             }
         },
         isPaused: function () {
-            return !this.timerId
+            return this.paused
         },
     };
 }
@@ -118,7 +123,9 @@ function loadImage() {
     console.log(`Load image ${imageIndex}`)
 
     updateImage(imageList[imageIndex])
-    imageTimer.start()
+    if (!imageTimer.isPaused()) {
+        imageTimer.start()
+    }
 }
 
 function updateImage(image) {
